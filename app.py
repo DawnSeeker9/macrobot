@@ -3,7 +3,7 @@ import gradio as gr
 from mistralai import Mistral
 
 # Fetch the API key from Hugging Face Secrets
-MISTRAL_API_KEY = os.environ.get("Mistral_Ai_Key")
+MISTRAL_API_KEY = os.environ.get("MISTRAL_API_KEY")
 if not MISTRAL_API_KEY:
     raise ValueError("Mistral_Ai_Key not set. Add it as a Secret in Space Settings.")
 
