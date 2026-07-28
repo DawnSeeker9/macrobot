@@ -3,7 +3,7 @@ import gradio as gr
 from mistralai import Mistral
 
 # Fetch the API key from Hugging Face Secrets
-MISTRAL_API_KEY = os.environ.get("MISTRAL_API_KEY")
+MISTRAL_API_KEY = os.environ.get("Mistral_Ai_Key")
 if not MISTRAL_API_KEY:
     raise ValueError("Mistral_Ai_Key not set. Add it as a Secret in Space Settings.")
 
@@ -144,7 +144,8 @@ with gr.Blocks(title="MacroBot") as demo:
 
     # Secondary Controls Row
     with gr.Row():
-        gr.Markdown("⚡ Powered by Mistral AI", elem_styles={"color": "#86868B", "font-size": "0.85rem"})
+        # Fixed line: Used an HTML span tag for clean text styling instead of elem_styles
+        gr.Markdown("<span style='color: #86868B; font-size: 0.85rem;'>⚡ Powered by Mistral AI</span>")
         clear_btn = gr.Button("🗑️ Clear Chat", variant="secondary", size="sm", scale=0)
 
     # Logic to tie actions together
