@@ -3,7 +3,7 @@ import gradio as gr
 from mistralai import Mistral
 
 # Fetch the API key from Hugging Face Secrets
-MISTRAL_API_KEY = os.environ.get("MISTRAL_API_KEY")
+MISTRAL_API_KEY = os.environ.get("Mistral_Ai_Key")
 if not MISTRAL_API_KEY:
     raise ValueError("Mistral_Ai_Key not set. Add it as a Secret in Space Settings.")
 
@@ -42,22 +42,23 @@ def predict(message, history):
     except Exception as e:
         yield f"Error: {str(e)}"
 
-# Custom Apple-esque Theme
-apple_theme = gr.themes.Default(
-    primary_hue="neutral",
+# Custom Theme: White interface with Inter font and Green/Blue accents
+macrobot_theme = gr.themes.Default(
+    primary_hue="emerald",  # Pure green for primary action buttons
     neutral_hue="slate",
-    font=[gr.themes.GoogleFont("SF Pro Display"), "Inter", "sans-serif"]
+    font=[gr.themes.GoogleFont("Inter"), "sans-serif"] # Using Inter Font
 ).set(
-    body_background_fill="*neutral_50",
-    block_background_fill="*white",
+    body_background_fill="*white",             # Crisp white background
+    block_background_fill="*white",            # Clean white blocks
     block_border_width="1px",
-    block_border_color="*neutral_200",
+    block_border_color="#E5E5E7",
     block_radius="12px",
-    button_primary_background_fill="*neutral_900",
-    button_primary_text_color="*white"
+    button_primary_background_fill="*primary_600", # Green submit button
+    button_primary_text_color="*white",
+    slider_color="#007AFF"                     # Blue accent for internal sliders/toggles
 )
 
-# Custom CSS
+# Custom CSS for specific Blue & Green UI enhancements
 custom_css = """
 .gradio-container {
     max-width: 800px !important;
@@ -70,20 +71,26 @@ custom_css = """
 }
 .header-container h1 {
     font-size: 2.5rem;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: -0.022em;
-    color: #1D1D1F;
+    color: #007AFF; /* Electric Blue Header */
     margin-bottom: 8px;
 }
 .header-container p {
     font-size: 1.1rem;
-    color: #86868B;
-    font-weight: 400;
+    color: #34C759; /* Vibrant Green Subtitle */
+    font-weight: 500;
 }
 #chatbot {
-    border: 1px solid #E5E5E7 !important;
+    border: 1.5px solid #007AFF !important; /* Electric Blue Chatbot Border */
     background-color: #FFFFFF !important;
     margin-bottom: 20px !important;
+    border-radius: 12px !important;
+}
+/* Style user message bubbles with a subtle blue tint */
+.user {
+    background-color: #E8F4FF !important; 
+    border-left: 4px solid #007AFF !important;
 }
 footer {
     display: none !important;
@@ -92,15 +99,15 @@ footer {
 
 with gr.Blocks(title="MacroBot") as demo:
     with gr.Column(elem_classes=["header-container"]):
-        gr.Markdown("# Cleo")
+        gr.Markdown("# MacroBot")
         gr.Markdown("Intelligent. Minimal. Simple.")
         
     gr.ChatInterface(
         fn=predict,
         chatbot=gr.Chatbot(show_label=False, elem_id="chatbot", height=500),
-        textbox=gr.Textbox(placeholder="Ask Cleo anything...", container=False, scale=9),
-        submit_btn="Send"  # Changed from gr.Button to a simple string text per Gradio spec
+        textbox=gr.Textbox(placeholder="Ask MacroBot anything...", container=False, scale=9),
+        submit_btn="Send"
     )
 
 if __name__ == "__main__":
-    demo.queue().launch(theme=apple_theme, css=custom_css)
+    demo.queue().launch(theme=macrobot_theme, css=custom_css)
