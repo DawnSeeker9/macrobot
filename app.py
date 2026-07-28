@@ -6,7 +6,7 @@ from mistralai import Mistral
 MISTRAL_API_KEY = os.environ.get("Mistral_Ai_Key")
 
 if not MISTRAL_API_KEY:
-    raise ValueError("Mistral_Ai_Key not set. Add it as a Secret in Space Settings.")
+    raise ValueError("Mistral_Ai_Key not set. Add it as a Secret in Space Settings.")
 
 # Initialize client using the secure environment variable
 client = Mistral(api_key=MISTRAL_API_KEY)
