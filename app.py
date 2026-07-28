@@ -12,11 +12,10 @@ if not MISTRAL_API_KEY:
 client = Mistral(api_key=MISTRAL_API_KEY)
 
 def predict(message, history):
-    response = ""
+    response = ""
     try:
         messages = []
 
-        # Parse the history so the bot remembers context
         for msg in history:
             # Handle Gradio's standard list/tuple history format fallback
             if isinstance(msg, (list, tuple)):
@@ -26,7 +25,6 @@ def predict(message, history):
             elif isinstance(msg, dict):
                 messages.append(msg)
 
-        # Append the current user message
         messages.append({"role": "user", "content": message})
 
         # Stream the response
