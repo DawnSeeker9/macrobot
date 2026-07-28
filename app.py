@@ -17,7 +17,7 @@ def predict(message, history):
         for msg in history:
             if isinstance(msg, dict):
                 content = msg.get("content", "")
-                # Gradio 6 sends content as a list of blocks, extract text safely
+                # Safe text extraction for newer Gradio structural format
                 if isinstance(content, list):
                     text_content = "".join([block.get("text", "") for block in content if block.get("type") == "text"])
                 else:
@@ -90,22 +90,17 @@ footer {
 }
 """
 
-# Theme and CSS removed from gr.Blocks constructor
 with gr.Blocks(title="MacroBot") as demo:
     with gr.Column(elem_classes=["header-container"]):
-        gr.Markdown("# MacroBot")
+        gr.Markdown("# Cleo")
         gr.Markdown("Intelligent. Minimal. Simple.")
         
     gr.ChatInterface(
         fn=predict,
-        chatbot=gr.Chatbot(show_label=False, elem_id="chatbot", height=500), # type="messages" removed
-        textbox=gr.Textbox(placeholder="Ask MacroBot anything...", container=False, scale=9),
-        submit_btn=gr.Button("Send", variant="primary"),
-        clear_btn=None,
-        undo_btn=None,
-        retry_btn=None
+        chatbot=gr.Chatbot(show_label=False, elem_id="chatbot", height=500),
+        textbox=gr.Textbox(placeholder="Ask Cleo anything...", container=False, scale=9),
+        submit_btn="Send"  # Changed from gr.Button to a simple string text per Gradio spec
     )
 
 if __name__ == "__main__":
-    # Theme and CSS configurations passed here instead
     demo.queue().launch(theme=apple_theme, css=custom_css)
