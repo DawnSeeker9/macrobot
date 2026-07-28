@@ -15,19 +15,23 @@ def predict(message, history):
     try:
         messages = []
         for msg in history:
-            # Handle Gradio's standard list/tuple history format fallback
-            if isinstance(msg, (list, tuple)):
+            if isinstance(msg, dict):
+                content = msg.get("content", "")
+                # Gradio 6 sends content as a list of blocks, extract text safely
+                if isinstance(content, list):
+                    text_content = "".join([block.get("text", "") for block in content if block.get("type") == "text"])
+                else:
+                    text_content = content
+                messages.append({"role": msg.get("role", "user"), "content": text_content})
+            elif isinstance(msg, (list, tuple)):  
+                # Legacy fallback support
                 messages.append({"role": "user", "content": msg[0]})
                 messages.append({"role": "assistant", "content": msg[1]})
-            # Handle newer gr.Chatbot(type="messages") dict format
-            elif isinstance(msg, dict):
-                messages.append(msg)
         
         messages.append({"role": "user", "content": message})
         
         # Stream the response
         for chunk in client.chat.stream(model="mistral-large-latest", messages=messages):
-            # Compatibility check for mistralai SDK v1.0+ vs older versions
             if hasattr(chunk, 'data'):
                 token = chunk.data.choices[0].delta.content
             else:
@@ -86,16 +90,16 @@ footer {
 }
 """
 
-with gr.Blocks(theme=apple_theme, css=custom_css, title="MacroBot") as demo:
-    # Changed gr.Div to gr.Column (Gradio's equivalent for structural containers)
+# Theme and CSS removed from gr.Blocks constructor
+with gr.Blocks(title="MacroBot") as demo:
     with gr.Column(elem_classes=["header-container"]):
         gr.Markdown("# MacroBot")
         gr.Markdown("Intelligent. Minimal. Simple.")
         
     gr.ChatInterface(
         fn=predict,
-        chatbot=gr.Chatbot(show_label=False, elem_id="chatbot", height=500, type="messages"),
-        textbox=gr.Textbox(placeholder="Ask macrobot anything...", container=False, scale=9),
+        chatbot=gr.Chatbot(show_label=False, elem_id="chatbot", height=500), # type="messages" removed
+        textbox=gr.Textbox(placeholder="Ask MacroBot anything...", container=False, scale=9),
         submit_btn=gr.Button("Send", variant="primary"),
         clear_btn=None,
         undo_btn=None,
@@ -103,4 +107,5 @@ with gr.Blocks(theme=apple_theme, css=custom_css, title="MacroBot") as demo:
     )
 
 if __name__ == "__main__":
-    demo.queue().launch()
+    # Theme and CSS configurations passed here instead
+    demo.queue().launch(theme=apple_theme, css=custom_css)
