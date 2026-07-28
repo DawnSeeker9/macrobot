@@ -2,19 +2,16 @@ import os
 import gradio as gr
 from mistralai import Mistral
 
-# Fetch the API key from Hugging Face Secrets
-MISTRAL_API_KEY = os.environ.get("MISTRAL_API_KEY")
+# Secure API hook from Hugging Face Secrets
+MISTRAL_API_KEY = os.environ.get("Mistral_Ai_Key")
 if not MISTRAL_API_KEY:
-    raise ValueError("Mistral_Ai_Key not set. Add it as a Secret in Space Settings.")
+    raise ValueError("Mistral_Ai_Key missing. Set it as a Secret in Space Settings.")
 
-# Initialize client using the secure environment variable
 client = Mistral(api_key=MISTRAL_API_KEY)
 
 def user_msg(user_message, history):
-    # Filter out empty submissions
     if not user_message.strip():
         return "", history
-    # Append the user message to the conversation history
     return "", history + [{"role": "user", "content": user_message}]
 
 def bot_msg(history):
@@ -22,7 +19,6 @@ def bot_msg(history):
         return history
 
     messages = []
-    # Parse the history securely for the Mistral API
     for msg in history:
         content = msg.get("content", "")
         if isinstance(content, list):
@@ -31,16 +27,11 @@ def bot_msg(history):
             text_content = content
         messages.append({"role": msg.get("role", "user"), "content": text_content})
     
-    # Set up the assistant's response placeholder
     history.append({"role": "assistant", "content": ""})
     
     try:
-        # Stream the response from Mistral
         for chunk in client.chat.stream(model="mistral-large-latest", messages=messages):
-            if hasattr(chunk, 'data'):
-                token = chunk.data.choices[0].delta.content
-            else:
-                token = chunk.choices[0].delta.content
+            token = chunk.data.choices[0].delta.content if hasattr(chunk, 'data') else chunk.choices[0].delta.content
             if token:
                 history[-1]["content"] += token
                 yield history
@@ -48,108 +39,169 @@ def bot_msg(history):
         history[-1]["content"] = f"Error: {str(e)}"
         yield history
 
-# Custom Theme: White base interface, Inter font, Green/Blue accents
-macrobot_theme = gr.themes.Default(
-    primary_hue="emerald",  # Vibrant green accent
+# 1. Exact Theme mapping from the website UI
+macrobot_gemini_theme = gr.themes.Default(
+    primary_hue="blue",
     neutral_hue="slate",
     font=[gr.themes.GoogleFont("Inter"), "sans-serif"]
 ).set(
-    body_background_fill="*white",
-    block_background_fill="*white",
+    body_background_fill="#161c2c",        # Core deep dark cream-navy palette
+    block_background_fill="#212840",       # Card container background
     block_border_width="1px",
-    block_border_color="#E5E5E7",
-    block_radius="16px",
-    button_primary_background_fill="#34C759", # Clean green for primary buttons
-    button_primary_text_color="*white",
-    button_secondary_background_fill="#F2F2F7",
-    button_secondary_text_color="#1D1D1F"
+    block_border_color="rgba(240,230,210,0.10)",
+    block_radius="20px",
+    button_primary_background_fill="#7c9bff",  # Website signature soft blue
+    button_primary_text_color="#161c2c",
+    button_secondary_background_fill="#28345c",
+    button_secondary_text_color="#f0e6d2"
 )
 
-# Custom CSS for the premium input area and layout
+# 2. Advanced Responsive CSS mimicking the site's animations and Gemini's layout
 custom_css = """
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* Main Container Optimization for Mobile/Web Viewports */
 .gradio-container {
-    max-width: 850px !important;
-    margin: 40px auto !important;
-    padding: 20px !important;
+    max-width: 800px !important;
+    margin: 0 auto !important;
+    padding: 12px !important;
+    min-height: 100vh !important;
+    display: flex;
+    flex-direction: column;
+    background-image: 
+        radial-gradient(circle at 12% 8%, rgba(59,91,219,0.07), transparent 40%),
+        radial-gradient(circle at 90% 15%, rgba(59,91,219,0.06), transparent 45%) !important;
 }
-.header-container {
+
+/* Typography Overrides */
+.brand-title h1 {
+    font-family: 'Fraunces', serif !important;
+    font-weight: 700 !important;
+    color: #f0e6d2 !important;
+    font-size: clamp(2rem, 5vw, 3rem) !important;
     text-align: center;
-    margin-bottom: 24px;
+    margin-bottom: 2px !important;
 }
-.header-container h1 {
-    font-size: 2.8rem;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    color: #007AFF; /* Modern Electric Blue Header */
-    margin-bottom: 6px;
-}
-.header-container p {
-    font-size: 1.1rem;
-    color: #34C759; /* Vibrant Green Subtitle */
-    font-weight: 500;
-}
-#chatbot {
-    border: 1px solid #E5E5E7 !important;
-    background-color: #FFFFFF !important;
-    border-radius: 16px !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03) !important;
+.brand-subtitle p {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 11px !important;
+    color: #b9c4e0 !important;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    text-align: center;
     margin-bottom: 16px !important;
 }
-/* Style the new input bar container row */
-#input-container {
-    border: 1.5px solid #007AFF !important; /* Blue boundary highlight for the input area */
-    border-radius: 24px !important;
-    padding: 6px 12px !important;
-    background-color: #FFFFFF !important;
-    align-items: center !important;
+
+/* Gemini-inspired Clean Borderless Chat Canvas */
+#chatbot {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    flex-grow: 1 !important;
 }
-/* Clean up the text input box itself */
+#chatbot .message {
+    border-radius: 18px !important;
+    font-size: 15px !important;
+    line-height: 1.6 !important;
+}
+
+/* Specific bubble adjustments for dark mode uniformity */
+#chatbot .user {
+    background-color: #28345c !important;
+    color: #f0e6d2 !important;
+    border: 1px solid rgba(240,230,210,0.12) !important;
+}
+#chatbot .bot {
+    background-color: #212840 !important;
+    color: #f0e6d2 !important;
+    border: 1px solid rgba(240,230,210,0.08) !important;
+}
+
+/* Gemini Floating Bottom Input Bar Setup */
+#input-container {
+    border: 1.5px solid rgba(240,230,210,0.14) !important;
+    border-radius: 30px !important;
+    padding: 6px 14px !important;
+    background: #212840 !important;
+    align-items: center !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3) !important;
+    margin-top: auto !important;
+    position: sticky !important;
+    bottom: 10px !important;
+    z-index: 10;
+}
+#input-container:focus-within {
+    border-color: #7c9bff !important;
+    animation: waveGlow 1.6s ease-in-out infinite;
+}
+
 #input-box textarea {
     border: none !important;
     box-shadow: none !important;
-    padding-left: 8px !important;
     background: transparent !important;
-    font-size: 1rem !important;
+    color: #f0e6d2 !important;
+    font-size: 15px !important;
 }
-footer {
-    display: none !important;
+
+/* Brand Button Glow Keyframe directly from target source website */
+@keyframes waveGlow {
+    0% { box-shadow: 0 0 0 0 rgba(124,155,255,0.4), 0 0 12px rgba(59,91,219,0.2); }
+    50% { box-shadow: 0 0 0 6px rgba(124,155,255,0.1), 0 0 20px rgba(124,155,255,0.3); }
+    100% { box-shadow: 0 0 0 0 rgba(124,155,255,0.4), 0 0 12px rgba(59,91,219,0.2); }
 }
+
+/* Fine-tuning Tag Label Footer */
+.system-tag span {
+    font-family: 'JetBrains Mono', monospace !important;
+    color: #b9c4e0 !important;
+    font-size: 11px !important;
+    opacity: 0.7;
+}
+
+/* Responsive Overrides for Compact Mobile Views */
+@media (max-width: 600px) {
+    .gradio-container {
+        padding: 8px !important;
+    }
+    #input-container {
+        bottom: 5px !important;
+        padding: 4px 10px !important;
+    }
+}
+footer { display: none !important; }
 """
 
-with gr.Blocks(title="MacroBot") as demo:
-    # Header Section
-    with gr.Column(elem_classes=["header-container"]):
-        gr.Markdown("# MacroBot")
-        gr.Markdown("Intelligent. Minimal. Simple.")
+with gr.Blocks(title="MacroBot", theme=macrobot_gemini_theme, css=custom_css) as demo:
+    # Sticky Header Layout
+    with gr.Column():
+        gr.Markdown("# MacroBot", elem_classes=["brand-title"])
+        gr.Markdown("INTELLIGENT · MINIMAL · CORE", elem_classes=["brand-subtitle"])
         
-    # The Chat Display
+    # High Chat Window Area
     chatbot = gr.Chatbot(
         show_label=False, 
-        elem_id="chatbot", 
-        height=550,
-        avatar_images=(None, "https://api.dicebear.com/7.x/bottts/svg?seed=MacroBot")
+        elem_id="chatbot",
+        visible=True
     )
     
-    # The New Modern Input Area
+    # Pill-shaped Gemini Action Dock Layout
     with gr.Row(elem_id="input-container"):
         textbox = gr.Textbox(
-            placeholder="Message MacroBot...",
+            placeholder="Ask MacroBot anything...",
             container=False,
-            scale=8,
+            scale=9,
             lines=1,
-            max_lines=6,  # Automatically expands upwards if typing long paragraphs
+            max_lines=5,
             elem_id="input-box"
         )
-        submit_btn = gr.Button("Send", variant="primary", scale=1, min_width=80)
+        submit_btn = gr.Button("Send", variant="primary", scale=1, min_width=70)
 
-    # Secondary Controls Row
+    # Subtext Control Bar
     with gr.Row():
-        # Fixed line: Used an HTML span tag for clean text styling instead of elem_styles
-        gr.Markdown("<span style='color: #86868B; font-size: 0.85rem;'>⚡ Powered by Mistral AI</span>")
-        clear_btn = gr.Button("🗑️ Clear Chat", variant="secondary", size="sm", scale=0)
+        gr.Markdown("⚡ SYSTEM MODEL: MISTRAL LARGE", elem_classes=["system-tag"])
+        clear_btn = gr.Button("🗑️ CLEAR", variant="secondary", size="sm", scale=0)
 
-    # Logic to tie actions together
-    # 1. When hitting 'Enter' in the text box
+    # Functional Event Interlocking Execution
     submit_event = textbox.submit(
         fn=user_msg, 
         inputs=[textbox, chatbot], 
@@ -161,7 +213,6 @@ with gr.Blocks(title="MacroBot") as demo:
         outputs=[chatbot]
     )
     
-    # 2. When clicking the 'Send' button
     submit_btn.click(
         fn=user_msg, 
         inputs=[textbox, chatbot], 
@@ -173,8 +224,7 @@ with gr.Blocks(title="MacroBot") as demo:
         outputs=[chatbot]
     )
 
-    # 3. When clicking the 'Clear Chat' button
     clear_btn.click(lambda: [], outputs=[chatbot], queue=False)
 
 if __name__ == "__main__":
-    demo.queue().launch(theme=macrobot_theme, css=custom_css)
+    demo.queue().launch()
