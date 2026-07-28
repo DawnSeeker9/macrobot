@@ -3,7 +3,7 @@ import gradio as gr
 from mistralai import Mistral
 
 # Fetch the API key from Hugging Face Secrets
-MISTRAL_API_KEY = os.environ.get("Mistral_Ai_Key")
+MISTRAL_API_KEY = os.environ.get("MISTRAL_API_KEY")
 if not MISTRAL_API_KEY:
     raise ValueError("Mistral_Ai_Key not set. Add it as a Secret in Space Settings.")
 
@@ -86,16 +86,16 @@ footer {
 }
 """
 
-with gr.Blocks(theme=apple_theme, css=custom_css, title="Cleo") as demo:
+with gr.Blocks(theme=apple_theme, css=custom_css, title="MacroBot") as demo:
     # Changed gr.Div to gr.Column (Gradio's equivalent for structural containers)
     with gr.Column(elem_classes=["header-container"]):
-        gr.Markdown("# Cleo")
+        gr.Markdown("# MacroBot")
         gr.Markdown("Intelligent. Minimal. Simple.")
         
     gr.ChatInterface(
         fn=predict,
         chatbot=gr.Chatbot(show_label=False, elem_id="chatbot", height=500, type="messages"),
-        textbox=gr.Textbox(placeholder="Ask Cleo anything...", container=False, scale=9),
+        textbox=gr.Textbox(placeholder="Ask macrobot anything...", container=False, scale=9),
         submit_btn=gr.Button("Send", variant="primary"),
         clear_btn=None,
         undo_btn=None,
