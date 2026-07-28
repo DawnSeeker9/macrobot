@@ -3,5 +3,5 @@ huggingface_hub
 sentence-transformers
 torch
 numpy
-MISTRAL_API_KEY = KyH3oKBdWEtnfUSAR7zoucrFyos9ZEpr;
+MISTRAL_API_KEY == KyH3oKBdWEtnfUSAR7zoucrFyos9ZEpr;
 mistralai==1.2.5
