@@ -1,110 +1,76 @@
 import os
+import torch
 import gradio as gr
 from mistralai import Mistral
+from sentence_transformers import SentenceTransformer
 
-with open("knowledge.txt","r",encoding="utf-8")as file
-knowledge_base = file.read()
-pritn(knowledge_base)
+# ---------------------------------------------------------------------------
+# Load and preprocess the knowledge base
+# ---------------------------------------------------------------------------
+with open("knowledge.txt", "r", encoding="utf-8") as file:
+    knowledge_base = file.read()
+print(knowledge_base)
+
+
 def preprocess_text(text):
-  # Strip extra whitespace from the beginning and the end of the text
-  cleaned_text = text.strip()
+    # Strip extra whitespace from the beginning and the end of the text
+    cleaned_text = text.strip()
 
-  # Split the cleaned_text by every newline character (\n)
-  chunks = cleaned_text.split("\n")
+    # Split the cleaned_text by every newline character (\n)
+    chunks = cleaned_text.split("\n")
 
-  # Create an empty list to store cleaned chunks
-  cleaned_chunks = []
+    # Clean each chunk, dropping any that are empty after stripping
+    cleaned_chunks = []
+    for chunk in chunks:
+        stripped_chunk = chunk.strip()
+        if stripped_chunk:
+            cleaned_chunks.append(stripped_chunk)
 
-  # Write your for-in loop below to clean each chunk and add it to the cleaned_chunks list
-  for chunk in chunks:
-    stripped_chunk = chunk.strip()
-    cleaned_chunks.append(stripped_chunk)
+    print(cleaned_chunks)
+    print(len(cleaned_chunks))
+    return cleaned_chunks
 
-  # Print cleaned_chunks
-  print(cleaned_chunks)
 
-  # Print the length of cleaned_chunks
-  print(len(cleaned_chunks))
-
-  # Return the cleaned_chunks
-  return cleaned_chunks
-
-# Call the preprocess_text function and store the result in a cleaned_chunks variable
 cleaned_chunks = preprocess_text(knowledge_base)
-# This is the same pattern from the Generative AI lesson! It uses the
-# Inference Provider API to send your messages to an AI model and get
-# a response back. Swap out the model below for a different one if
-# Note: if this Space doesn't already have one, you'll need to add an
-# HF_TOKEN secret in the Space's Settings tab for this to work
-# (Settings -> Variables and secrets -> New secret).
+
 # Load the pre-trained embedding model that converts text to vectors
 model = SentenceTransformer('all-MiniLM-L6-v2')
 
+
 def create_embeddings(text_chunks):
-  # Convert each text chunk into a vector embedding and store as a tensor
-  chunk_embeddings = model.encode(text_chunks, convert_to_tensor=True) # Replace ... with the text_chunks list
+    chunk_embeddings = model.encode(text_chunks, convert_to_tensor=True)
+    print(chunk_embeddings)
+    print(chunk_embeddings.shape)
+    return chunk_embeddings
 
-  # Print the chunk embeddings
-  print(chunk_embeddings)
 
-  # Print the shape of chunk_embeddings
-  print(chunk_embeddings.shape)
+chunk_embeddings = create_embeddings(cleaned_chunks)
 
-  # Return the chunk_embeddings
-  return chunk_embeddings
 
-# Call the create_embeddings function and store the result in a new chunk_embeddings variable
-chunk_embeddings = create_embeddings(cleaned_chunks) # Complete this line
-
-# Define a function to find the most relevant text chunks for a given query, chunk_embeddings, and text_chunks
 def get_top_chunks(query, chunk_embeddings, text_chunks):
-  # Convert the query text into a vector embedding
-  query_embedding = model.encode(query, convert_to_tensor=True) # Complete this line
+    # Convert the query text into a vector embedding
+    query_embedding = model.encode(query, convert_to_tensor=True)
 
-  # Normalize the query embedding to unit length for accurate similarity comparison
-  query_embedding_normalized = query_embedding / query_embedding.norm()
+    # Normalize for cosine similarity
+    query_embedding_normalized = query_embedding / query_embedding.norm()
+    chunk_embeddings_normalized = chunk_embeddings / chunk_embeddings.norm(dim=1, keepdim=True)
 
-  # Normalize all chunk embeddings to unit length for consistent comparison
-  chunk_embeddings_normalized = chunk_embeddings / chunk_embeddings.norm(dim=1, keepdim=True)
+    # Cosine similarity between the query and every chunk
+    similarities = torch.matmul(chunk_embeddings_normalized, query_embedding_normalized)
+    print(similarities)
 
-  # Calculate cosine similarity between all chunks and the query using matrix multiplication
-  similarities = torch.matmul(chunk_embeddings_normalized,query_embedding_normalized) # Complete this line
+    # Top-k most relevant chunks (guard against fewer than 3 chunks existing)
+    k = min(3, len(text_chunks))
+    top_indices = torch.topk(similarities, k=k).indices
+    print(top_indices)
 
-  # Print the similarities
-  print(similarities)
-
-  # Find the indices of the 3 chunks with highest similarity scores
-  top_indices = torch.topk(similarities, k=3).indices
-
-  # Print the top indices
-  print(top_indices)
-
-  # Create an empty list to store the most relevant chunks
-  top_chunks = []
-
-  # Loop through the top indices and retrieve the corresponding text chunks
-  for i in top_indices:
-    relevant_info = text_chunks[i]
-    top_chunks.append(relevant_info)
+    top_chunks = [text_chunks[i] for i in top_indices]
+    return top_chunks
 
 
-  # Return the list of most relevant chunks
-  return top_chunks
-
-
-client = InferenceClient("Qwen/Qwen2.5-7B-Instruct")
-
-
-def respond(message, history):
-    rag_info = get_top_chunks(message, chunk_embeddings, cleaned_chunks)
-    system_message=f"You are a friendly chatbot who uses {rag_info} to answer questions about Kode with Klossy."
-    messages = [{"role": "system", "content": system_message}]
-
-    if history:
-        messages.extend(history)
-
-
-# Secure API hook from Hugging Face Secrets
+# ---------------------------------------------------------------------------
+# Mistral client
+# ---------------------------------------------------------------------------
 MISTRAL_API_KEY = os.environ.get("MISTRAL_API_KEY")
 if not MISTRAL_API_KEY:
     raise ValueError("Mistral_Ai_Key missing. Set it as a Secret in Space Settings.")
@@ -122,12 +88,24 @@ def bot_msg(history):
     if not history or history[-1]["role"] != "user":
         return history
 
-    messages = []
+    # Use the latest user message as the RAG query
+    last_user_message = history[-1]["content"]
+    rag_info = get_top_chunks(last_user_message, chunk_embeddings, cleaned_chunks)
+
+    system_message = {
+        "role": "system",
+        "content": (
+            "You are a friendly chatbot who answers questions about Kode with "
+            f"Klossy using this context: {rag_info}"
+        ),
+    }
+
+    messages = [system_message]
     for msg in history:
         content = msg.get("content", "")
         if isinstance(content, list):
             text_content = "".join(
-                [block.get("text", "") for block in content if block.get("type") == "text"]
+                block.get("text", "") for block in content if block.get("type") == "text"
             )
         else:
             text_content = content
@@ -150,7 +128,9 @@ def bot_msg(history):
         yield history
 
 
-# 1. Clean, minimalistic light theme
+# ---------------------------------------------------------------------------
+# Theme
+# ---------------------------------------------------------------------------
 macrobot_theme = gr.themes.Default(
     primary_hue="blue",
     secondary_hue="emerald",
@@ -177,7 +157,6 @@ macrobot_theme = gr.themes.Default(
     button_secondary_text_color="#111111",
 )
 
-# 2. Minimalistic, responsive CSS — black on white, blue + green accents
 custom_css = """
 :root {
     --mb-black: #111111;
@@ -196,7 +175,6 @@ body, .gradio-container {
     background: #ffffff !important;
 }
 
-/* Container: fluid on phones, capped and centered on large screens */
 .gradio-container {
     max-width: 760px !important;
     width: 100% !important;
@@ -207,7 +185,6 @@ body, .gradio-container {
     flex-direction: column;
 }
 
-/* Header */
 .brand-title h1 {
     font-weight: 700 !important;
     color: var(--mb-black) !important;
@@ -238,7 +215,6 @@ body, .gradio-container {
     vertical-align: middle;
 }
 
-/* Chat canvas */
 #chatbot {
     background: #f2f2f3 !important;
     border: 1px solid var(--mb-line) !important;
@@ -268,7 +244,6 @@ body, .gradio-container {
     border-left: 3px solid var(--mb-green) !important;
 }
 
-/* Input bar */
 #input-container {
     border: 1.5px solid var(--mb-line) !important;
     border-radius: 26px !important;
@@ -301,7 +276,6 @@ body, .gradio-container {
     opacity: 0.45;
 }
 
-/* Buttons */
 button.primary {
     border-radius: 20px !important;
 }
@@ -310,7 +284,6 @@ button.secondary {
     border-radius: 20px !important;
 }
 
-/* Footer tag */
 .system-tag span {
     font-weight: 500 !important;
     color: var(--mb-black) !important;
@@ -330,9 +303,6 @@ button.secondary {
 
 footer { display: none !important; }
 
-/* -------- Responsive breakpoints -------- */
-
-/* Phones: compact, edge-to-edge, smaller type */
 @media (max-width: 600px) {
     .gradio-container {
         padding: 10px 8px !important;
@@ -354,14 +324,12 @@ footer { display: none !important; }
     }
 }
 
-/* Tablets */
 @media (min-width: 601px) and (max-width: 1024px) {
     .gradio-container {
         max-width: 680px !important;
     }
 }
 
-/* Large monitors: wider, roomier chat window */
 @media (min-width: 1025px) {
     .gradio-container {
         max-width: 900px !important;
