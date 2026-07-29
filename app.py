@@ -3,10 +3,6 @@ import torch
 import gradio as gr
 from mistralai import Mistral
 from sentence_transformers import SentenceTransformer
-from sentence_transformers import SentenceTransformer
-import torch
-
-
 
 # ---------------------------------------------------------------------------
 # Mistral client
@@ -17,12 +13,24 @@ if not MISTRAL_API_KEY:
 
 client = Mistral(api_key=MISTRAL_API_KEY)
 
+# ---------------------------------------------------------------------------
+# DUMMY RAG VARIABLES & FUNCTION (Replace with your actual logic/data)
+# ---------------------------------------------------------------------------
+chunk_embeddings = []
+cleaned_chunks = []
 
+def get_top_chunks(query, embeddings, chunks):
+    # TODO: Implement your actual vector search logic here.
+    # For now, it just returns a placeholder string so the app doesn't crash.
+    return "This is placeholder context about Kode with Klossy."
+
+# ---------------------------------------------------------------------------
+# Chatbot Logic
+# ---------------------------------------------------------------------------
 def user_msg(user_message, history):
     if not user_message.strip():
         return "", history
     return "", history + [{"role": "user", "content": user_message}]
-
 
 def bot_msg(history):
     if not history or history[-1]["role"] != "user":
@@ -67,9 +75,8 @@ def bot_msg(history):
         history[-1]["content"] = f"Error: {str(e)}"
         yield history
 
-
 # ---------------------------------------------------------------------------
-# Theme
+# Theme & CSS
 # ---------------------------------------------------------------------------
 macrobot_theme = gr.themes.Default(
     primary_hue="blue",
