@@ -1,14 +1,104 @@
-﻿Kode With Klossy creates learning experiences and opportunities for young women and gender expansive youth. 
-Our programs ignite a spark that fuels our scholars’ agency to pursue their passions in a tech-driven world. 
-Technology has incredible power to change and influence the way we live our lives and the way we work. 
-This is only becoming more and more true as innovation is happening faster and on a wider scale than ever before.
-Unfortunately, the culture of technology tends to encourage only some identities; and access to education and opportunities is not equitable. 
-We are here to combat that. 
-We want to make sure that young people everywhere have the opportunity to wield the power of technology and pursue bright futures in STEAM.
-Our instructional teams are at the heart of our learning experience. 
-Through training and ongoing support, these educators are armed with the tools they need to create a powerful experience for our scholars. 
-Our alumni are the future leaders in technology. 
-Kode With Klossy provides continued support on their coding journey, far beyond their time in our programs. 
-Kode With Klossy programs are free. 
-Kode With Klossy scholars are curious, community-minded, creative individuals who want to explore the possibilities of technology. 
-We welcome all applicants who identity as young women and gender expansive, ages 13-18 -- regardless of CS experience.
+What is Nutrition?
+Nutrition is the process of providing the body with the nutrients it needs to grow, produce energy, repair tissues, and stay healthy. A balanced diet includes a variety of foods from all food groups.
+
+Food Groups
+- Fruits: Rich in vitamins, minerals, and fiber.
+- Vegetables: Provide vitamins, minerals, antioxidants, and fiber.
+- Grains: Whole grains provide carbohydrates for energy and fiber for digestion.
+- Protein Foods: Chicken, fish, eggs, beans, nuts, and tofu help build and repair muscles and tissues.
+- Dairy: Milk, yogurt, and cheese provide calcium, protein, and vitamin D for healthy bones.
+
+Macronutrients
+Carbohydrates:
+- The body's main source of energy.
+- Found in bread, rice, pasta, oats, fruits, and vegetables.
+
+Protein:
+- Helps build and repair muscles and tissues.
+- Found in meat, poultry, fish, eggs, beans, lentils, tofu, and dairy.
+
+Healthy Fats:
+- Support brain function and help absorb vitamins.
+- Found in avocados, nuts, seeds, olive oil, and fatty fish.
+
+Micronutrients
+Vitamins and minerals help the body function properly.
+Examples:
+- Calcium supports strong bones.
+- Iron helps carry oxygen through the blood.
+- Vitamin C supports the immune system.
+- Vitamin D helps the body absorb calcium.
+- Potassium supports muscle and heart function.
+
+Fiber
+Fiber helps digestion, supports gut health, and helps you feel full longer.
+Good sources include fruits, vegetables, beans, oats, and whole grains.
+
+Hydration
+Water is essential for regulating body temperature, transporting nutrients, and supporting overall health.
+Drink water regularly throughout the day, especially during hot weather or physical activity.
+
+Healthy Meal Tips
+A balanced meal should include:
+- A lean protein source
+- Whole grains
+- Fruits or vegetables
+- Healthy fats
+- Water as the main beverage
+
+Healthy Snack Ideas
+Apple slices with peanut butter
+Greek yogurt with berries
+Carrots and hummus
+Mixed nuts
+Cottage cheese with fruit
+Hard boiled eggs
+Whole-grain crackers with cheese
+Fresh fruit (any) with nut butter
+Dry-roasted edamame/chickpeas
+Celery, cream cheese, and raisins
+Greek nonfat yogurt bark spread on a baking sheet, topped with strawberries, blueberries, and honey, then frozen and broken into shards.
+
+Healthy Food Swaps
+White bread → Whole wheat bread
+Chips → Air-popped popcorn or dry-roasted chickpeas
+Soda → Water or sparkling water
+Sugary cereal → Oatmeal with fruit
+Candy → Fresh fruit
+Sour cream → Greek Yogurt
+Juice → Whole fruit
+Milk chocolate → Dark chocolate (70% cocoa or higher)
+Deep-fried dishes → Baked dishes instead or consume deep-fry foods in moderation
+
+
+General Nutrition Tips
+- Eat a variety of foods.
+- Include fruits and vegetables every day.
+- Choose whole grains when possible.
+- Limit foods high in added sugars, sodium, and saturated fat.
+- Drink plenty of water.
+- Practice portion control.
+- Do not skip meals regularly.
+
+Craving Sweet Foods
+Apple nachos → made by drizzling warm peanut butter and a few dark chocolate chips over thinly sliced apples
+Frozen grape skewers rolled in lime juice and a tiny bit of monk fruit sweetener for a sour-candy texture.
+Stuffed raspberries where each berry is filled with a single dark chocolate chip or a drop of almond butter.
+Watermelon slushies made by blending frozen watermelon cubes with fresh lime juice and mint leaves.
+Blender banana muffins made with rolled oats, ripe bananas, eggs, and honey, completely avoiding white flour and refined sugar.
+Sweet potato brownies sweetened with dates and maple syrup, utilizing cocoa powder for a rich antioxidant boost
+Greek yogurt bark spread on a baking sheet, topped with strawberries, blueberries, and honey, then frozen and broken into shards.
+Frozen banana bites cut into rounds, sandwiched with peanut butter, dipped in melted dark chocolate, and frozen.
+Smoothie popsicles blended with spinach, mango, pineapple, and coconut milk, frozen in molds to taste like a tropical treat.
+
+Healthy Sport Fuel Ideas/Post-Workout ideas:
+Protein-packed smoothies blended with frozen berries, Greek yogurt, spinach, protein powder, and a splash of almond milk.
+Whole-grain frozen waffles toasted and spread with almond butter and sliced strawberries like an open-face sandwich
+Whole-grain bread (like Ezekiel bread or Dave’s Killer Bread) topped with mashed avocado, soft scrambled egg whites, and hemp hearts.
+Bowl of low-sodium cottage cheese topped with fresh blueberries, pumpkin seeds (high in magnesium), and a tablespoon of chia seeds.
+Cubed watermelon and orange slices frozen on skewers. Watermelon contains L-citrulline, an amino acid that aids recovery.
+Baked mini frittatas loaded with spinach, chopped bell peppers, turkey bacon, and a sprinkle of feta cheese.
+No-bake balls made from cooked quinoa, rolled oats, chia seeds, almond butter, and dark chocolate chunks.
+
+Important Reminder
+This chatbot provides general nutrition education only. It does not diagnose medical conditions or replace advice from a doctor or registered dietitian. Users with medical conditions, allergies, or specific dietary needs should consult a healthcare professional. 
