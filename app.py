@@ -15,9 +15,32 @@ client = Mistral(api_key=MISTRAL_API_KEY)
 
 # ---------------------------------------------------------------------------
 # DUMMY RAG VARIABLES & FUNCTION (Replace with your actual logic/data)
+with open("knowledge.txt", "r", encoding="utf-8") as file:
+    knowledge_base = file.read()
+def preprocess_text(text):
+  cleaned_text = text.strip()
+  chunks = cleaned_text.split("\n")
+  cleaned_chunks = []
+    
+  for chunk in chunks:
+    stripped_chunk = chunk.strip()
+    cleaned_chunks.append(stripped_chunk)
+  
+    print(cleaned_chunks)
+      
+  print(len(cleaned_chunks))
+  return cleaned_chunks
+cleaned_chunks = preprocess_text(knowledge_base)
+
+model = SentenceTransformer('all-MiniLM-L6-v2')
+def create_embeddings(text_chunks):
+    chunk_embeddings = model.encode(text_chunks, convert_to_tensor=True)
+    print(chunk_embeddings)
+    print(chunk_embeddings.shape)
+    return chunk_embeddings
+chunk_embeddings = create_embeddings(cleaned_chunks)
 # ---------------------------------------------------------------------------
-chunk_embeddings = []
-cleaned_chunks = []
+
 
 def get_top_chunks(query, embeddings, chunks):
     # TODO: Implement your actual vector search logic here.
