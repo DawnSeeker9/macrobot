@@ -87,6 +87,7 @@ custom_css = """
 
 * {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+    color: var(--mb-black) !important;
 }
 
 body, .gradio-container {
@@ -117,7 +118,7 @@ body, .gradio-container {
 .brand-subtitle p {
     font-weight: 500 !important;
     font-size: 12px !important;
-    color: var(--mb-gray) !important;
+    color: var(--mb-black) !important;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     text-align: center;
@@ -137,7 +138,7 @@ body, .gradio-container {
 
 /* Chat canvas */
 #chatbot {
-    background: #ffffff !important;
+    background: #f2f2f3 !important;
     border: 1px solid var(--mb-line) !important;
     border-radius: 20px !important;
     flex-grow: 1 !important;
@@ -152,15 +153,17 @@ body, .gradio-container {
 }
 
 #chatbot .user {
-    background-color: #eaf1ff !important;
+    background-color: #e4e5e7 !important;
     color: var(--mb-black) !important;
-    border: 1px solid #d6e4ff !important;
+    border: 1px solid #d3d4d7 !important;
+    border-left: 3px solid var(--mb-blue) !important;
 }
 
 #chatbot .bot {
-    background-color: #f3fbf7 !important;
+    background-color: #ffffff !important;
     color: var(--mb-black) !important;
-    border: 1px solid #dcf3e8 !important;
+    border: 1px solid #dcdcde !important;
+    border-left: 3px solid var(--mb-green) !important;
 }
 
 /* Input bar */
@@ -192,7 +195,8 @@ body, .gradio-container {
 }
 
 #input-box textarea::placeholder {
-    color: #9ca3af !important;
+    color: #111111 !important;
+    opacity: 0.45;
 }
 
 /* Buttons */
@@ -207,7 +211,7 @@ button.secondary {
 /* Footer tag */
 .system-tag span {
     font-weight: 500 !important;
-    color: var(--mb-gray) !important;
+    color: var(--mb-black) !important;
     font-size: 11px !important;
 }
 
