@@ -42,6 +42,7 @@ chunk_embeddings = create_embeddings(cleaned_chunks)
 # ---------------------------------------------------------------------------
 
 def get_top_chunks(query, embeddings, chunks):
+    query_embedding = model.encode(query, convert_to_tensor=True)
     # TODO: Implement your actual vector search logic here.
     # For now, it just returns a placeholder string so the app doesn't crash.
     return "This is placeholder context about Kode with Klossy."
