@@ -5,78 +5,27 @@ from mistralai import Mistral
 from sentence_transformers import SentenceTransformer
 
 # ---------------------------------------------------------------------------
-# Mistral Client Configuration
+# Mistral client
 # ---------------------------------------------------------------------------
 MISTRAL_API_KEY = os.environ.get("MISTRAL_API_KEY")
 if not MISTRAL_API_KEY:
-    raise ValueError("MISTRAL_API_KEY missing. Set it as a Secret in Space Settings.")
+    raise ValueError("Mistral_Ai_Key missing. Set it as a Secret in Space Settings.")
 
 client = Mistral(api_key=MISTRAL_API_KEY)
 
 # ---------------------------------------------------------------------------
-# Knowledge Base & Vector Embedding Initialization
+# DUMMY RAG VARIABLES & FUNCTION (Replace with your actual logic/data)
 # ---------------------------------------------------------------------------
-# Ensure a local 'knowledge.txt' file exists filled with nutrition information
-if not os.path.exists("knowledge.txt"):
-    with open("knowledge.txt", "w", encoding="utf-8") as f:
-        f.write(
-            "Proteins have 4 calories per gram and are essential for muscle repair.\n"
-            "Carbohydrates have 4 calories per gram and act as the body's primary energy source.\n"
-            "Fats have 9 calories per gram and are crucial for hormone production and vitamin absorption.\n"
-            "Hydration is key: it is generally recommended to drink at least 8 cups of water daily."
-        )
+chunk_embeddings = []
+cleaned_chunks = []
 
-with open("knowledge.txt", "r", encoding="utf-8") as file:
-    knowledge_base = file.read()
-
-def preprocess_text(text):
-    cleaned_text = text.strip()
-    chunks = cleaned_text.split("\n")
-    cleaned_chunks = []
-    
-    for chunk in chunks:
-        stripped_chunk = chunk.strip()
-        if stripped_chunk:  # Avoid embedding empty lines
-            cleaned_chunks.append(stripped_chunk)
-      
-    print(f"Total loaded text chunks: {len(cleaned_chunks)}")
-    return cleaned_chunks
-
-cleaned_chunks = preprocess_text(knowledge_base)
-
-# Initialize the embedding model
-model = SentenceTransformer('all-MiniLM-L6-v2')
-
-def create_embeddings(text_chunks):
-    chunk_embeddings = model.encode(text_chunks, convert_to_tensor=True)
-    print(f"Embeddings generated with shape: {chunk_embeddings.shape}")
-    return chunk_embeddings
-
-chunk_embeddings = create_embeddings(cleaned_chunks)
+def get_top_chunks(query, embeddings, chunks):
+    # TODO: Implement your actual vector search logic here.
+    # For now, it just returns a placeholder string so the app doesn't crash.
+    return "This is placeholder context about Kode with Klossy."
 
 # ---------------------------------------------------------------------------
-# Semantic Search (RAG Logic)
-# ---------------------------------------------------------------------------
-def get_top_chunks(query, embeddings, chunks, top_k=3):
-    if not chunks:
-        return "No reference knowledge available."
-        
-    # Encode the user's query into a vector matching the database dimensions
-    query_embedding = model.encode(query, convert_to_tensor=True)
-    
-    # Calculate cosine similarities using PyTorch
-    # Add a dimension to query_embedding to allow broadcasting against database matrix
-    similarities = torch.nn.functional.cosine_similarity(query_embedding.unsqueeze(0), embeddings, dim=1)
-    
-    # Extract the top matching indices
-    k = min(top_k, len(chunks))
-    top_results = torch.topk(similarities, k=k)
-    
-    retrieved_chunks = [chunks[idx.item()] for idx in top_results.indices]
-    return "\n".join(retrieved_chunks)
-
-# ---------------------------------------------------------------------------
-# Chatbot Interface Core Logic
+# Chatbot Logic
 # ---------------------------------------------------------------------------
 def user_msg(user_message, history):
     if not user_message.strip():
@@ -87,18 +36,15 @@ def bot_msg(history):
     if not history or history[-1]["role"] != "user":
         return history
 
+    # Use the latest user message as the RAG query
     last_user_message = history[-1]["content"]
-    
-    # Fetch relevant text segments from your knowledge document
     rag_info = get_top_chunks(last_user_message, chunk_embeddings, cleaned_chunks)
 
     system_message = {
         "role": "system",
         "content": (
-            "You are MacroBot, a friendly and highly capable nutritionist chatbot. "
-            "Your purpose is to answer user queries comprehensively regarding diets, macros, "
-            "and health choices. Use the following context to ground your advice accurately:\n"
-            f"{rag_info}"
+            "You are a friendly chatbot who answers questions about Kode with "
+            f"Klossy using this context: {rag_info}"
         ),
     }
 
@@ -126,11 +72,11 @@ def bot_msg(history):
                 history[-1]["content"] += token
                 yield history
     except Exception as e:
-        history[-1]["content"] = f"Error communicating with Mistral: {str(e)}"
+        history[-1]["content"] = f"Error: {str(e)}"
         yield history
 
 # ---------------------------------------------------------------------------
-# Styling Configurations & Theme Adjustments
+# Theme & CSS
 # ---------------------------------------------------------------------------
 macrobot_theme = gr.themes.Default(
     primary_hue="blue",
@@ -345,24 +291,20 @@ footer { display: none !important; }
 }
 """
 
-# ---------------------------------------------------------------------------
-# Layout Definition
-# ---------------------------------------------------------------------------
 with gr.Blocks(title="MacroBot", theme=macrobot_theme, css=custom_css) as demo:
     with gr.Column():
         gr.Markdown("# MacroBot", elem_classes=["brand-title"])
-        gr.Markdown("Nutrition · Minimal · Core", elem_classes=["brand-subtitle"])
+        gr.Markdown("Intelligent · Minimal · Core", elem_classes=["brand-subtitle"])
 
         chatbot = gr.Chatbot(
             show_label=False,
             elem_id="chatbot",
             visible=True,
-            type="messages"
         )
 
         with gr.Row(elem_id="input-container"):
             textbox = gr.Textbox(
-                placeholder="Ask MacroBot about your diet and nutrition goals...",
+                placeholder="Ask MacroBot anything...",
                 container=False,
                 scale=9,
                 lines=1,
@@ -372,10 +314,9 @@ with gr.Blocks(title="MacroBot", theme=macrobot_theme, css=custom_css) as demo:
             submit_btn = gr.Button("Send", variant="primary", scale=1, min_width=70)
 
         with gr.Row():
-            gr.Markdown("System model: Mistral Large (Nutrition Specialist)", elem_classes=["system-tag"])
+            gr.Markdown("System model: Mistral Large", elem_classes=["system-tag"])
             clear_btn = gr.Button("Clear", variant="secondary", size="sm", scale=0)
 
-    # UI Event Streams
     submit_event = textbox.submit(
         fn=user_msg,
         inputs=[textbox, chatbot],
