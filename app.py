@@ -3,6 +3,8 @@ import torch
 import gradio as gr
 from mistralai import Mistral
 from sentence_transformers import SentenceTransformer
+from sentence_transformers import SentenceTransformer
+import torch
 
 # ---------------------------------------------------------------------------
 # Load and preprocess the knowledge base
