@@ -43,8 +43,7 @@ def bot_msg(history):
     system_message = {
         "role": "system",
         "content": (
-            "You are a friendly chatbot who answers questions about Kode with "
-            f"Klossy using this context: {rag_info}"
+            "You are a friendly nutritionist chatbot that lets users enquire about nutritional topics called MacroBot: {rag_info}"
         ),
     }
 
