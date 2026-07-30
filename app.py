@@ -23,18 +23,6 @@ def bot_msg(history):
     if not history or history[-1]["role"] != "user":
         return history
 
-    # Use the latest user message as the RAG query
-    last_user_message = _extract_text(history[-1]["content"])
-    rag_info = get_top_chunks(last_user_message, chunk_embeddings, cleaned_chunks)
-
-    system_message = {
-        "role": "system",
-        "content": (
-            "You are a friendly chatbot who answers questions about Kode with "
-            f"Klossy using this context: {rag_info}"
-        ),
-    }
-
     messages = [system_message]
     for msg in history:
         text_content = _extract_text(msg.get("content", ""))
@@ -54,7 +42,7 @@ def bot_msg(history):
                 history[-1]["content"] += token
                 yield history
     except Exception as e:
-        history[-1]["content"] = f"Error: {str(e)}"
+        history[-1]["content"] = f"I'm not sure I can answer that. Ask a medical professional for that advice.: {str(e)}"
         yield history
 
 
