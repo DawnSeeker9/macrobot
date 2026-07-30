@@ -277,7 +277,7 @@ footer { display: none !important; }
 with gr.Blocks(title="MacroBot", theme=macrobot_theme, css=custom_css) as demo:
     with gr.Column():
         gr.Markdown("# MacroBot", elem_classes=["brand-title"])
-        gr.Markdown("Intelligent · Minimal · Core", elem_classes=["brand-subtitle"])
+        gr.Markdown(" · Nutrition Chatbot · ", elem_classes=["brand-subtitle"])
 
         chatbot = gr.Chatbot(
             show_label=False,
