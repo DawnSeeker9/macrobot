@@ -2,40 +2,48 @@ import os
 import gradio as gr
 from mistralai import Mistral
 
-# Unused imports removed: torch, SentenceTransformer
-
 # ---------------------------------------------------------------------------
 # Mistral client & Setup
 # ---------------------------------------------------------------------------
 MISTRAL_API_KEY = os.environ.get("MISTRAL_API_KEY")
 if not MISTRAL_API_KEY:
-    raise ValueError("Mistral_Ai_Key missing. Set it as an environment variable or Secret in Space Settings.")
+    raise ValueError("MISTRAL_API_KEY missing. Set it as a Secret in Space Settings.")
 
 client = Mistral(api_key=MISTRAL_API_KEY)
 
-# DEFINED THE MISSING SYSTEM MESSAGE
+# Define the missing system message
 system_message = {"role": "system", "content": "You are MacroBot, an intelligent and minimal assistant."}
+
 
 def user_msg(user_message, history):
     if not user_message.strip():
         return "", history
-    return "", history + [{"role": "user", "content": user_message}]
+    # Append the user message and None for the bot's pending response
+    return "", history + [[user_message, None]]
+
 
 def bot_msg(history):
-    if not history or history[-1]["role"] != "user":
+    if not history or history[-1][0] is None:
         return history
 
-    messages = [system_message]
-    # REMOVED _extract_text AND INSTEAD USED STANDARD STRING PARSING
-    for msg in history:
-        text_content = str(msg.get("content", ""))
-        messages.append({"role": msg.get("role", "user"), "content": text_content})
+    user_message = history[-1][0]
 
-    history.append({"role": "assistant", "content": ""})
+    # Reconstruct the dict-style messages array for the Mistral API
+    messages = [system_message]
+    for user_text, bot_text in history[:-1]:
+        if user_text:
+            messages.append({"role": "user", "content": str(user_text)})
+        if bot_text:
+            messages.append({"role": "assistant", "content": str(bot_text)})
+    
+    # Append the latest user message
+    messages.append({"role": "user", "content": str(user_message)})
+
+    # Initialize the bot's response slot in the history tuple
+    history[-1][1] = ""
 
     try:
         for chunk in client.chat.stream(model="mistral-large-latest", messages=messages):
-            # Safely handle the Mistral chunk parsing
             raw_delta = (
                 chunk.data.choices[0].delta.content
                 if hasattr(chunk, "data")
@@ -43,10 +51,10 @@ def bot_msg(history):
             )
             
             if raw_delta:
-                history[-1]["content"] += str(raw_delta)
+                history[-1][1] += str(raw_delta)
                 yield history
     except Exception as e:
-        history[-1]["content"] = f"Error communicating with Mistral: {str(e)}"
+        history[-1][1] = f"I'm not sure I can answer that. Ask a medical professional for that advice.: {str(e)}"
         yield history
 
 
@@ -399,12 +407,11 @@ with gr.Blocks(title="MacroBot") as demo:
         gr.Markdown("Intelligent · Minimal · Core", elem_classes=["brand-subtitle"])
         gr.HTML('<div class="glow-divider"></div>')
 
-        # ADDED type="messages" TO SUPPORT DICTIONARY APPENDING
+        # Type omitted here to ensure compatibility with older Gradio versions
         chatbot = gr.Chatbot(
             show_label=False,
             elem_id="chatbot",
             visible=True,
-            type="messages" 
         )
 
         with gr.Row(elem_id="input-container"):
@@ -431,7 +438,7 @@ with gr.Blocks(title="MacroBot") as demo:
         fn=bot_msg,
         inputs=[chatbot],
         outputs=[chatbot],
-        api_name="chat",
+        api_name="chat",  # Exposes endpoint for external API targets (e.g., SwiftUI)
     )
 
     submit_btn.click(
