@@ -5,6 +5,70 @@ from mistralai import Mistral
 from sentence_transformers import SentenceTransformer
 
 # ---------------------------------------------------------------------------
+# Load and preprocess the knowledge base
+# ---------------------------------------------------------------------------
+with open("knowledge.txt", "r", encoding="utf-8") as file:
+    knowledge_base = file.read()
+print(knowledge_base)
+
+
+def preprocess_text(text):
+    # Strip extra whitespace from the beginning and the end of the text
+    cleaned_text = text.strip()
+
+    # Split the cleaned_text by every newline character (\n)
+    chunks = cleaned_text.split("\n")
+
+    # Clean each chunk, dropping any that are empty after stripping
+    cleaned_chunks = []
+    for chunk in chunks:
+        stripped_chunk = chunk.strip()
+        if stripped_chunk:
+            cleaned_chunks.append(stripped_chunk)
+
+    print(cleaned_chunks)
+    print(len(cleaned_chunks))
+    return cleaned_chunks
+
+
+cleaned_chunks = preprocess_text(knowledge_base)
+
+# Load the pre-trained embedding model that converts text to vectors
+model = SentenceTransformer('all-MiniLM-L6-v2')
+
+
+def create_embeddings(text_chunks):
+    chunk_embeddings = model.encode(text_chunks, convert_to_tensor=True)
+    print(chunk_embeddings)
+    print(chunk_embeddings.shape)
+    return chunk_embeddings
+
+
+chunk_embeddings = create_embeddings(cleaned_chunks)
+
+
+def get_top_chunks(query, chunk_embeddings, text_chunks):
+    # Convert the query text into a vector embedding
+    query_embedding = model.encode(query, convert_to_tensor=True)
+
+    # Normalize for cosine similarity
+    query_embedding_normalized = query_embedding / query_embedding.norm()
+    chunk_embeddings_normalized = chunk_embeddings / chunk_embeddings.norm(dim=1, keepdim=True)
+
+    # Cosine similarity between the query and every chunk
+    similarities = torch.matmul(chunk_embeddings_normalized, query_embedding_normalized)
+    print(similarities)
+
+    # Top-k most relevant chunks (guard against fewer than 3 chunks existing)
+    k = min(3, len(text_chunks))
+    top_indices = torch.topk(similarities, k=k).indices
+    print(top_indices)
+
+    top_chunks = [text_chunks[i] for i in top_indices]
+    return top_chunks
+
+
+# ---------------------------------------------------------------------------
 # Mistral client
 # ---------------------------------------------------------------------------
 MISTRAL_API_KEY = os.environ.get("MISTRAL_API_KEY")
@@ -13,47 +77,12 @@ if not MISTRAL_API_KEY:
 
 client = Mistral(api_key=MISTRAL_API_KEY)
 
-# ---------------------------------------------------------------------------
-# DUMMY RAG VARIABLES & FUNCTION (Replace with your actual logic/data)
-with open("knowledge.txt", "r", encoding="utf-8") as file:
-    knowledge_base = file.read()
-def preprocess_text(text):
-  cleaned_text = text.strip()
-  chunks = cleaned_text.split("\n")
-  cleaned_chunks = []
-    
-  for chunk in chunks:
-    stripped_chunk = chunk.strip()
-    cleaned_chunks.append(stripped_chunk)
-  
-    print(cleaned_chunks)
-      
-  print(len(cleaned_chunks))
-  return cleaned_chunks
-cleaned_chunks = preprocess_text(knowledge_base)
 
-model = SentenceTransformer('all-MiniLM-L6-v2')
-def create_embeddings(text_chunks):
-    chunk_embeddings = model.encode(text_chunks, convert_to_tensor=True)
-    print(chunk_embeddings)
-    print(chunk_embeddings.shape)
-    return chunk_embeddings
-chunk_embeddings = create_embeddings(cleaned_chunks)
-# ---------------------------------------------------------------------------
-
-def get_top_chunks(query, embeddings, chunks):
-    query_embedding = model.encode(query, convert_to_tensor=True)
-    # TODO: Implement your actual vector search logic here.
-    # For now, it just returns a placeholder string so the app doesn't crash.
-    return "This is placeholder context about Kode with Klossy."
-
-# ---------------------------------------------------------------------------
-# Chatbot Logic
-# ---------------------------------------------------------------------------
 def user_msg(user_message, history):
     if not user_message.strip():
         return "", history
     return "", history + [{"role": "user", "content": user_message}]
+
 
 def bot_msg(history):
     if not history or history[-1]["role"] != "user":
@@ -98,8 +127,9 @@ def bot_msg(history):
         history[-1]["content"] = f"Error: {str(e)}"
         yield history
 
+
 # ---------------------------------------------------------------------------
-# Theme & CSS
+# Theme
 # ---------------------------------------------------------------------------
 macrobot_theme = gr.themes.Default(
     primary_hue="blue",
@@ -323,6 +353,7 @@ with gr.Blocks(title="MacroBot", theme=macrobot_theme, css=custom_css) as demo:
             show_label=False,
             elem_id="chatbot",
             visible=True,
+            type="messages",
         )
 
         with gr.Row(elem_id="input-container"):
@@ -349,6 +380,7 @@ with gr.Blocks(title="MacroBot", theme=macrobot_theme, css=custom_css) as demo:
         fn=bot_msg,
         inputs=[chatbot],
         outputs=[chatbot],
+        api_name="chat",  # exposes POST /gradio_api/call/chat for external clients (e.g. SwiftUI)
     )
 
     submit_btn.click(
