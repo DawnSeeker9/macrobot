@@ -175,6 +175,55 @@ body, .gradio-container {
     background: #ffffff !important;
 }
 
+body {
+    overflow-x: hidden !important;
+    position: relative;
+}
+
+/* Soft floating gradient blobs drifting behind everything */
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(50px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+body::before {
+    top: -12%;
+    left: -12%;
+    width: 42vw;
+    height: 42vw;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.16), transparent 70%);
+    animation: floatBlobOne 20s ease-in-out infinite;
+}
+
+body::after {
+    bottom: -16%;
+    right: -12%;
+    width: 46vw;
+    height: 46vw;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.16), transparent 70%);
+    animation: floatBlobTwo 24s ease-in-out infinite;
+}
+
+@keyframes floatBlobOne {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(50px, 70px) scale(1.12); }
+}
+
+@keyframes floatBlobTwo {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-40px, -50px) scale(1.15); }
+}
+
+@keyframes fadeInPage {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
 .gradio-container {
     max-width: 760px !important;
     width: 100% !important;
@@ -183,15 +232,40 @@ body, .gradio-container {
     min-height: 100vh !important;
     display: flex;
     flex-direction: column;
+    position: relative;
+    z-index: 1;
+    animation: fadeInPage 0.6s ease both;
 }
 
 .brand-title h1 {
     font-weight: 700 !important;
-    color: var(--mb-black) !important;
     font-size: clamp(1.5rem, 4vw, 2.1rem) !important;
     letter-spacing: -0.02em;
     text-align: center;
     margin-bottom: 2px !important;
+    background: linear-gradient(90deg, var(--mb-blue), var(--mb-green), var(--mb-blue)) !important;
+    background-size: 200% auto !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    color: transparent !important;
+    animation: shimmerText 5s linear infinite;
+}
+
+@keyframes shimmerText {
+    to { background-position: 200% center; }
+}
+
+/* Decorative gradient divider under the subtitle */
+.glow-divider {
+    height: 3px;
+    width: 100%;
+    max-width: 200px;
+    margin: 0 auto 20px auto;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--mb-blue), var(--mb-green), var(--mb-blue));
+    background-size: 200% auto;
+    animation: shimmerText 4s linear infinite;
 }
 
 .brand-subtitle p {
@@ -213,6 +287,17 @@ body, .gradio-container {
     background: var(--mb-green);
     margin-right: 6px;
     vertical-align: middle;
+    animation: pulseGlowGreen 2s ease-in-out infinite;
+}
+
+@keyframes pulseGlowGreen {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+    50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+}
+
+@keyframes pulseGlowBlue {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55); }
+    50% { box-shadow: 0 0 0 6px rgba(37, 99, 235, 0); }
 }
 
 #chatbot {
@@ -221,6 +306,7 @@ body, .gradio-container {
     border-radius: 20px !important;
     flex-grow: 1 !important;
     min-height: 55vh !important;
+    animation: fadeInPage 0.7s ease both;
 }
 
 #chatbot .message {
@@ -228,6 +314,18 @@ body, .gradio-container {
     font-size: 15px !important;
     line-height: 1.6 !important;
     color: var(--mb-black) !important;
+    animation: messageIn 0.35s ease both;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+#chatbot .message:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(17, 17, 17, 0.06);
+}
+
+@keyframes messageIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 #chatbot .user {
@@ -255,12 +353,20 @@ body, .gradio-container {
     position: sticky !important;
     bottom: 10px !important;
     z-index: 10;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    animation: fadeInPage 0.8s ease both;
 }
 
 #input-container:focus-within {
     border-color: var(--mb-blue) !important;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14) !important;
+    transform: translateY(-1px);
+    animation: focusPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes focusPulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14); }
+    50% { box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.08); }
 }
 
 #input-box textarea {
@@ -278,10 +384,30 @@ body, .gradio-container {
 
 button.primary {
     border-radius: 20px !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+button.primary:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.3) !important;
+}
+
+button.primary:active {
+    transform: translateY(0) scale(0.97);
 }
 
 button.secondary {
     border-radius: 20px !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+button.secondary:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 6px 14px rgba(17, 17, 17, 0.08) !important;
+}
+
+button.secondary:active {
+    transform: translateY(0) scale(0.97);
 }
 
 .system-tag span {
@@ -299,6 +425,7 @@ button.secondary {
     background: var(--mb-blue);
     margin-right: 6px;
     vertical-align: middle;
+    animation: pulseGlowBlue 2s ease-in-out infinite;
 }
 
 footer { display: none !important; }
@@ -344,16 +471,16 @@ footer { display: none !important; }
 }
 """
 
-with gr.Blocks(title="MacroBot", theme=macrobot_theme, css=custom_css) as demo:
+with gr.Blocks(title="MacroBot") as demo:
     with gr.Column():
         gr.Markdown("# MacroBot", elem_classes=["brand-title"])
         gr.Markdown("Intelligent · Minimal · Core", elem_classes=["brand-subtitle"])
+        gr.HTML('<div class="glow-divider"></div>')
 
         chatbot = gr.Chatbot(
             show_label=False,
             elem_id="chatbot",
             visible=True,
-            type="messages",
         )
 
         with gr.Row(elem_id="input-container"):
@@ -397,4 +524,4 @@ with gr.Blocks(title="MacroBot", theme=macrobot_theme, css=custom_css) as demo:
     clear_btn.click(lambda: [], outputs=[chatbot], queue=False)
 
 if __name__ == "__main__":
-    demo.queue().launch()
+    demo.queue().launch(theme=macrobot_theme, css=custom_css)
