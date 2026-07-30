@@ -5,70 +5,6 @@ from mistralai import Mistral
 from sentence_transformers import SentenceTransformer
 
 # ---------------------------------------------------------------------------
-# Load and preprocess the knowledge base
-# ---------------------------------------------------------------------------
-with open("knowledge.txt", "r", encoding="utf-8") as file:
-    knowledge_base = file.read()
-print(knowledge_base)
-
-
-def preprocess_text(text):
-    # Strip extra whitespace from the beginning and the end of the text
-    cleaned_text = text.strip()
-
-    # Split the cleaned_text by every newline character (\n)
-    chunks = cleaned_text.split("\n")
-
-    # Clean each chunk, dropping any that are empty after stripping
-    cleaned_chunks = []
-    for chunk in chunks:
-        stripped_chunk = chunk.strip()
-        if stripped_chunk:
-            cleaned_chunks.append(stripped_chunk)
-
-    print(cleaned_chunks)
-    print(len(cleaned_chunks))
-    return cleaned_chunks
-
-
-cleaned_chunks = preprocess_text(knowledge_base)
-
-# Load the pre-trained embedding model that converts text to vectors
-model = SentenceTransformer('all-MiniLM-L6-v2')
-
-
-def create_embeddings(text_chunks):
-    chunk_embeddings = model.encode(text_chunks, convert_to_tensor=True)
-    print(chunk_embeddings)
-    print(chunk_embeddings.shape)
-    return chunk_embeddings
-
-
-chunk_embeddings = create_embeddings(cleaned_chunks)
-
-
-def get_top_chunks(query, chunk_embeddings, text_chunks):
-    # Convert the query text into a vector embedding
-    query_embedding = model.encode(query, convert_to_tensor=True)
-
-    # Normalize for cosine similarity
-    query_embedding_normalized = query_embedding / query_embedding.norm()
-    chunk_embeddings_normalized = chunk_embeddings / chunk_embeddings.norm(dim=1, keepdim=True)
-
-    # Cosine similarity between the query and every chunk
-    similarities = torch.matmul(chunk_embeddings_normalized, query_embedding_normalized)
-    print(similarities)
-
-    # Top-k most relevant chunks (guard against fewer than 3 chunks existing)
-    k = min(3, len(text_chunks))
-    top_indices = torch.topk(similarities, k=k).indices
-    print(top_indices)
-
-    top_chunks = [text_chunks[i] for i in top_indices]
-    return top_chunks
-
-
-# ---------------------------------------------------------------------------
 # Mistral client
 # ---------------------------------------------------------------------------
 MISTRAL_API_KEY = os.environ.get("MISTRAL_API_KEY")
@@ -83,13 +19,12 @@ def user_msg(user_message, history):
         return "", history
     return "", history + [{"role": "user", "content": user_message}]
 
-
 def bot_msg(history):
     if not history or history[-1]["role"] != "user":
         return history
 
     # Use the latest user message as the RAG query
-    last_user_message = history[-1]["content"]
+    last_user_message = _extract_text(history[-1]["content"])
     rag_info = get_top_chunks(last_user_message, chunk_embeddings, cleaned_chunks)
 
     system_message = {
@@ -102,30 +37,26 @@ def bot_msg(history):
 
     messages = [system_message]
     for msg in history:
-        content = msg.get("content", "")
-        if isinstance(content, list):
-            text_content = "".join(
-                block.get("text", "") for block in content if block.get("type") == "text"
-            )
-        else:
-            text_content = content
+        text_content = _extract_text(msg.get("content", ""))
         messages.append({"role": msg.get("role", "user"), "content": text_content})
 
     history.append({"role": "assistant", "content": ""})
 
     try:
         for chunk in client.chat.stream(model="mistral-large-latest", messages=messages):
-            token = (
+            raw_delta = (
                 chunk.data.choices[0].delta.content
                 if hasattr(chunk, "data")
                 else chunk.choices[0].delta.content
             )
+            token = _extract_text(raw_delta)
             if token:
                 history[-1]["content"] += token
                 yield history
     except Exception as e:
         history[-1]["content"] = f"Error: {str(e)}"
         yield history
+
 
 
 # ---------------------------------------------------------------------------
